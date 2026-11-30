@@ -46,6 +46,23 @@ test('serves the Go homepage and its assets', async () => {
   assert.equal(illustration.status, 200);
 });
 
+test('serves under-construction pages for the tutorial and invite panels', async () => {
+  const baseUrl = await startServer();
+  const [home, tutorial, invite] = await Promise.all([
+    fetch(baseUrl),
+    fetch(`${baseUrl}/tutorial/`),
+    fetch(`${baseUrl}/invite/`),
+  ]);
+  const homeHtml = await home.text();
+
+  assert.match(homeHtml, /class="panel panel-learn" href="tutorial\/"/);
+  assert.match(homeHtml, /class="panel panel-play" href="invite\/"/);
+  assert.equal(tutorial.status, 200);
+  assert.match(await tutorial.text(), /<h1>Under construction<\/h1>/);
+  assert.equal(invite.status, 200);
+  assert.match(await invite.text(), /<h1>Under construction<\/h1>/);
+});
+
 test('serves the Go demo page and generated browser bundle', async () => {
   const baseUrl = await startServer();
   const [demo, bundle] = await Promise.all([
